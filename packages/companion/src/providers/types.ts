@@ -48,6 +48,11 @@ export interface DialRequest {
   fromDisplayName?: string;
   /** Extra SIP headers (name -> value). Adapters may prefix or drop unsupported names. */
   customHeaders?: Record<string, string>;
+  /**
+   * Optional idempotency key (e.g. `<callId>:<step>`). Adapters whose vendor
+   * supports it pass it through so a retried webhook handler cannot dial twice.
+   */
+  idempotencyKey?: string;
 }
 
 export interface GatherRequest {
