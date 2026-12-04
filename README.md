@@ -29,6 +29,7 @@ companion does the telephony; the app embeds it. See
 |---|---|
 | Twenty app SDK | `twenty-sdk` **2.43.0 and newer** (CI builds against 2.43.0 and the latest release) |
 | In-panel browser calling | Needs a Twenty server that honors `requestedIframeMediaPermissions` (twenty-sdk 2.56+). On older servers the Call panel shows an **Open dialer in a new tab** link instead. |
+| Twenty CLI | The commands below use the CLI bundled with `twenty-sdk` 2.43. Newer SDKs ship the CLI as the standalone `twenty` package (Node 24.5+): use `twenty auth login` and `twenty app install` instead (it expects a `yarn.lock` in the app folder; run `yarn install` there first). CI builds both ways. |
 | Logic functions | Not used. The app installs with `LOGIC_FUNCTION_TYPE` disabled. |
 | Node.js | 22 or newer (companion and build tooling) |
 | Database | PostgreSQL 14+ for the companion (in-memory store for local trials only) |

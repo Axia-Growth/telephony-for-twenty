@@ -54,13 +54,8 @@ jobs:
       - run: npm run build -w @telephony-for-twenty/companion
 
   twenty-app:
-    name: Twenty app (typecheck, test, build) on twenty-sdk ${{ matrix.sdk }}
+    name: Twenty app (typecheck, test, build) on twenty-sdk 2.43.0
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # 2.43.0 is the oldest supported SDK; "latest" catches upstream breakage early.
-        sdk: ['2.43.0', 'latest']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,12 +63,41 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Use twenty-sdk ${{ matrix.sdk }}
-        if: matrix.sdk != '2.43.0'
-        run: npm install --no-save -w telephony-for-twenty twenty-sdk@${{ matrix.sdk }} twenty-client-sdk@${{ matrix.sdk }}
       - run: npm run typecheck -w telephony-for-twenty
       - run: npm test -w telephony-for-twenty
       - run: npm run build -w telephony-for-twenty
+        env:
+          COMPANION_ORIGIN: https://companion.example.com
+
+  twenty-app-latest:
+    # Newer Twenty tooling moved the CLI to the standalone `twenty` package
+    # (Node >= 24.5, `twenty app build`) and expects a yarn.lock next to the
+    # app, so this job builds the app as a standalone yarn project on the
+    # latest SDK + CLI to catch upstream breakage early.
+    name: Twenty app (typecheck, test, build) on twenty-sdk latest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/twenty-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Use the latest twenty-sdk, twenty-client-sdk and twenty CLI
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            for (const d of ["twenty-sdk", "twenty-client-sdk", "twenty"]) p.devDependencies[d] = "latest";
+            fs.writeFileSync("package.json", JSON.stringify(p, null, 2));
+          '
+          yarn install --ignore-engines --non-interactive
+      - run: npx tsc --noEmit -p tsconfig.json
+      - run: npm test
+      - run: npx twenty app build
+        env:
+          COMPANION_ORIGIN: https://companion.example.com
 
   docker:
     name: Companion Docker image builds

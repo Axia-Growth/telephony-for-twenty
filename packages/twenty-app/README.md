@@ -35,7 +35,9 @@ app works with.
    ```
 
 3. Install it on your workspace with the Twenty CLI (`npx twenty remote:add`,
-   then `npx twenty app:install`), or from the marketplace once it is listed.
+   then `npx twenty app:install`; with the newer standalone `twenty` CLI:
+   `twenty auth login` then `twenty app install`), or from the marketplace once
+   it is listed.
 4. In the app's settings, set the **`COMPANION_BASE_URL`** application variable
    to the same URL (`https://phone.example.com`). It is not a secret: front
    components read it in the browser.
