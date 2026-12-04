@@ -24,7 +24,8 @@
     "webrtc"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "twenty": ">=2.43.0"
   },
   "frontComponentSharedDependencies": [
     "react",
