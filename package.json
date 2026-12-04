@@ -1,0 +1,21 @@
+{
+  "name": "telephony-for-twenty-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source calling and texting for Twenty CRM: a Twenty app plus a self-hosted companion service with pluggable telephony providers.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/companion",
+    "packages/twenty-app"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "scrub": "node scripts/scrub-check.mjs"
+  }
+}

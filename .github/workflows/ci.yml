@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scrub:
+    name: Scrub check (no private identifiers or secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/scrub-check.mjs
+
+  companion:
+    name: Companion (typecheck, test, build)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: companion
+          POSTGRES_PASSWORD: companion
+          POSTGRES_DB: companion_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U companion"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://companion:companion@localhost:5432/companion_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck -w @telephony-for-twenty/companion
+      - run: npm test -w @telephony-for-twenty/companion
+      - run: npm run build -w @telephony-for-twenty/companion
+
+  twenty-app:
+    name: Twenty app (typecheck, test, build) on twenty-sdk 2.43.0
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck -w telephony-for-twenty
+      - run: npm test -w telephony-for-twenty
+      - run: npm run build -w telephony-for-twenty
+        env:
+          COMPANION_ORIGIN: https://companion.example.com
+
+  twenty-app-latest:
+    # Newer Twenty tooling moved the CLI to the standalone `twenty` package
+    # (Node >= 24.5, `twenty app build`) and expects a yarn.lock next to the
+    # app. The app is copied out of the npm workspace (so yarn does not adopt
+    # the repo root) and built as a standalone yarn project on the latest
+    # SDK + CLI to catch upstream breakage early.
+    name: Twenty app (typecheck, test, build) on twenty-sdk latest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: /tmp/twenty-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Copy the app out of the workspace
+        working-directory: .
+        run: cp -r packages/twenty-app /tmp/twenty-app
+      - name: Use the latest twenty-sdk, twenty-client-sdk and twenty CLI
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            for (const d of ["twenty-sdk", "twenty-client-sdk", "twenty"]) p.devDependencies[d] = "latest";
+            fs.writeFileSync("package.json", JSON.stringify(p, null, 2));
+          '
+          yarn install --ignore-engines --non-interactive
+          test -f yarn.lock
+      - run: npx tsc --noEmit -p tsconfig.json
+      - run: npm test
+      - run: npx twenty app build
+        env:
+          COMPANION_ORIGIN: https://companion.example.com
+
+  docker:
+    name: Companion Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f packages/companion/Dockerfile -t telephony-companion:ci .

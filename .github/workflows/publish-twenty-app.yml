@@ -1,0 +1,54 @@
+name: Publish Twenty app to npm
+
+# Configured for npm provenance but NOT run automatically on pushes.
+# It only runs when a maintainer publishes a GitHub release tagged
+# `twenty-app-v<semver>` or dispatches it by hand, and it needs the
+# NPM_TOKEN repository secret, which is intentionally not set yet.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run npm publish --dry-run only'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # required for npm provenance
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'twenty-app-v')
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck -w telephony-for-twenty
+      - run: npm test -w telephony-for-twenty
+      - run: npm run build -w telephony-for-twenty
+      - name: Check the release tag matches package.json
+        if: github.event_name == 'release'
+        run: |
+          version="$(node -p "require('./packages/twenty-app/package.json').version")"
+          test "${GITHUB_REF_NAME}" = "twenty-app-v${version}" || { echo "Tag ${GITHUB_REF_NAME} != twenty-app-v${version}"; exit 1; }
+      - name: Dry run (packs the built app, publishes nothing)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        working-directory: packages/twenty-app/.twenty/output
+        run: npm publish --provenance --access public --dry-run
+      - name: Publish with provenance
+        # `twenty app:publish` rebuilds and runs `npm publish --access public
+        # --provenance` from .twenty/output when it detects GitHub's OIDC token.
+        if: github.event_name == 'release' || !inputs.dry_run
+        working-directory: packages/twenty-app
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npx twenty app:publish "$(pwd)"
