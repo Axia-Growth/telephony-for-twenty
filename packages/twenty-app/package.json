@@ -37,7 +37,7 @@
   },
   "scripts": {
     "twenty": "twenty",
-    "build": "twenty dev:build",
+    "build": "twenty dev:build \"$(pwd)\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node --test --import ./tests/support/register-src-alias.mjs tests/*.test.mts"
   },

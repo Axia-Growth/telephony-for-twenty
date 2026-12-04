@@ -40,13 +40,15 @@ jobs:
         run: |
           version="$(node -p "require('./packages/twenty-app/package.json').version")"
           test "${GITHUB_REF_NAME}" = "twenty-app-v${version}" || { echo "Tag ${GITHUB_REF_NAME} != twenty-app-v${version}"; exit 1; }
+      - name: Dry run (packs the built app, publishes nothing)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        working-directory: packages/twenty-app/.twenty/output
+        run: npm publish --provenance --access public --dry-run
       - name: Publish with provenance
+        # `twenty app:publish` rebuilds and runs `npm publish --access public
+        # --provenance` from .twenty/output when it detects GitHub's OIDC token.
+        if: github.event_name == 'release' || !inputs.dry_run
         working-directory: packages/twenty-app
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
-            npm publish --provenance --access public --dry-run
-          else
-            npm publish --provenance --access public
-          fi
+        run: npx twenty app:publish "$(pwd)"

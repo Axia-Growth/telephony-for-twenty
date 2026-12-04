@@ -59,9 +59,13 @@ In the Telnyx portal:
 ```bash
 git clone https://github.com/Axia-Growth/telephony-for-twenty.git
 cd telephony-for-twenty/packages/companion
-cp .env.example .env        # fill in every value; see comments in the file
-docker compose up -d        # companion + postgres
+cp .env.example .env                                   # fill in every value; see comments in the file
+docker compose up -d --build                           # companion + postgres
+docker compose run --rm companion node dist/store/migrate.js
 ```
+
+Put the companion behind HTTPS (a reverse proxy) before pointing Twenty and
+your provider's webhooks at it.
 
 Or without Docker: `npm ci && npm run build -w @telephony-for-twenty/companion`,
 then `npm run migrate` and `npm start` inside `packages/companion`.
@@ -83,8 +87,13 @@ Give each rep a line (dry run by default; `--apply` buys or attaches the number
 and creates the browser credential):
 
 ```bash
-npm run provision -- --member <twenty-workspace-member-id> --area-code 555
+npm run provision -- --member <workspaceMemberId> --email rep@example.com \
+  --name "Rep Name" --area-code 555 [--cell +15555550101] [--apply]
+# or attach a number the provider account already owns:
+npm run provision -- --member <workspaceMemberId> --number +15555550100 --attach [--apply]
 ```
+
+Buying a number costs money on your provider account.
 
 ### 3. Twenty app
 
