@@ -9,7 +9,7 @@ import { createProvider } from '../registry.js';
 import { ProviderError } from '../types.js';
 import { createTelnyxAdapter, decodeClientState, encodeClientState, machineDetectionResult, telnyxCustomHeaders, telnyxDisplayName } from './index.js';
 
-const API_KEY = 'KEY_TEST_DO_NOT_USE_0123456789';
+const API_KEY = 'placeholder-not-a-key';
 const NOW = new Date('2026-01-15T15:00:00Z');
 const nowSecs = () => String(Math.floor(NOW.getTime() / 1000));
 

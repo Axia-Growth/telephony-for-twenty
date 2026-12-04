@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/build-browser.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/browser/tsconfig.json",
     "test": "vitest run",
     "start": "node dist/server.js",
     "migrate": "node dist/store/migrate.js",
