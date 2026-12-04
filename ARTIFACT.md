@@ -34,6 +34,14 @@ still stubbed. Companion to [UNDO.md](UNDO.md) and [CHANGELOG.md](CHANGELOG.md).
 | `node scripts/scrub-check.mjs` | clean |
 | Companion smoke run with placeholder env | `/healthz` 200, `/dialer` without session 401, unsigned webhook 401 |
 
+## CI on the pull request
+
+All six jobs green on commit `612fe3a`: scrub check; companion on Node 22 and
+24 (typecheck, tests including the Postgres store contract against a real
+Postgres 16 service, build); companion Docker image; Twenty app on
+twenty-sdk 2.43.0 (bundled CLI); Twenty app on the latest twenty-sdk with the
+standalone `twenty` CLI (Node 24, standalone yarn project).
+
 ## Still stubbed or out of scope in 0.1.0
 
 - Recording storage is filesystem only; an S3-compatible store is roadmap.
