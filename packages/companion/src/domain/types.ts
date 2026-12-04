@@ -116,6 +116,18 @@ export interface Call {
   /** Twenty phoneCall record id once synced. */
   twentyRecordId: string | null;
   twentySyncedAt: string | null;
+  /** When the lead's leg answered (outbound) or the caller was answered (inbound). */
+  prospectAnsweredAt: string | null;
+  /** Answering-machine detection result on the rep's cell leg (cell bridge). */
+  repMachineDetection: string | null;
+  /** Answering-machine detection result on the lead's leg. */
+  prospectMachineDetection: string | null;
+  /** When voicemail recording began (inbound voicemail fallback). */
+  voicemailStartedAt: string | null;
+  /** Hang-up cause the rep's browser reported (POST /api/calls/:id/end). */
+  browserEndCause: string | null;
+  /** Last error when a provider command failed. */
+  error: string | null;
   createdAt: string;
   updatedAt: string;
 }

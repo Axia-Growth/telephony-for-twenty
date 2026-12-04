@@ -61,5 +61,7 @@ export interface Store {
   };
   /** Webhook de-duplication: returns false if this event id was already seen. */
   markEventSeen(eventId: string): Promise<boolean>;
+  /** Undo markEventSeen when processing failed, so the provider's retry is processed. */
+  forgetEvent(eventId: string): Promise<void>;
   close(): Promise<void>;
 }
