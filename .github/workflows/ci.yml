@@ -79,7 +79,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ${{ runner.temp }}/twenty-app
+        working-directory: /tmp/twenty-app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,7 +87,7 @@ jobs:
           node-version: 24
       - name: Copy the app out of the workspace
         working-directory: .
-        run: cp -r packages/twenty-app "$RUNNER_TEMP/twenty-app"
+        run: cp -r packages/twenty-app /tmp/twenty-app
       - name: Use the latest twenty-sdk, twenty-client-sdk and twenty CLI
         run: |
           node -e '
