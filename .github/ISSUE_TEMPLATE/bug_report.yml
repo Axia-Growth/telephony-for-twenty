@@ -1,0 +1,31 @@
+name: Bug report
+description: Something is broken in the Twenty app or the companion.
+labels: [bug]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [Twenty app, Companion, Provider adapter, Docs]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Telephony for Twenty version, Twenty server version, twenty-sdk version, provider.
+      placeholder: "0.1.0 / Twenty 1.x / twenty-sdk 2.43.0 / telnyx"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, what you expected, what you saw. Do NOT paste API keys, tokens, phone numbers of real people or call recordings.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (redacted)
+      render: shell

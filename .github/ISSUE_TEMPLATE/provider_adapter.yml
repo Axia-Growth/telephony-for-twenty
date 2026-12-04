@@ -1,0 +1,26 @@
+name: Provider adapter
+description: Propose or track a new telephony provider adapter (Twilio, Vonage, ...).
+labels: [provider-adapter]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider
+      placeholder: Twilio
+    validations:
+      required: true
+  - type: checkboxes
+    id: capabilities
+    attributes:
+      label: Capabilities the adapter must cover (see docs/providers.md)
+      options:
+        - label: Call control (dial, answer, bridge, speak, play, gather, record, transfer, DTMF)
+        - label: WebRTC client token for the browser dialer
+        - label: SMS send + inbound + delivery status
+        - label: Recording download
+        - label: Webhook signature verification + event normalization
+        - label: Number search / purchase / release + browser credential
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes, API docs, gotchas
