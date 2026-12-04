@@ -72,18 +72,22 @@ jobs:
   twenty-app-latest:
     # Newer Twenty tooling moved the CLI to the standalone `twenty` package
     # (Node >= 24.5, `twenty app build`) and expects a yarn.lock next to the
-    # app, so this job builds the app as a standalone yarn project on the
-    # latest SDK + CLI to catch upstream breakage early.
+    # app. The app is copied out of the npm workspace (so yarn does not adopt
+    # the repo root) and built as a standalone yarn project on the latest
+    # SDK + CLI to catch upstream breakage early.
     name: Twenty app (typecheck, test, build) on twenty-sdk latest
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: packages/twenty-app
+        working-directory: ${{ runner.temp }}/twenty-app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Copy the app out of the workspace
+        working-directory: .
+        run: cp -r packages/twenty-app "$RUNNER_TEMP/twenty-app"
       - name: Use the latest twenty-sdk, twenty-client-sdk and twenty CLI
         run: |
           node -e '
@@ -93,6 +97,7 @@ jobs:
             fs.writeFileSync("package.json", JSON.stringify(p, null, 2));
           '
           yarn install --ignore-engines --non-interactive
+          test -f yarn.lock
       - run: npx tsc --noEmit -p tsconfig.json
       - run: npm test
       - run: npx twenty app build
