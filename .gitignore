@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.twenty/
+generated/
+*.tsbuildinfo
+*.tgz
+.env
+.env.*
+!.env.example
+.DS_Store
+packages/companion/data/
+packages/companion/public/build/

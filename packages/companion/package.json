@@ -1,0 +1,33 @@
+{
+  "name": "@telephony-for-twenty/companion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted companion service for Telephony for Twenty: browser dialer, standby, voicemail, recordings, transcripts and SMS, behind a pluggable provider adapter.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-browser.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/server.js",
+    "migrate": "node dist/store/migrate.js",
+    "provision": "node dist/cli/provision.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@telnyx/webrtc": "^2.28.3",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
