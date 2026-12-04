@@ -1,0 +1,52 @@
+{
+  "name": "telephony-for-twenty",
+  "version": "0.1.0",
+  "description": "Call and text leads from Twenty CRM records, with a Phone tab, an Inbox and voicemail. Works with a self-hosted companion and pluggable telephony providers (Telnyx first).",
+  "license": "MIT",
+  "author": "Telephony for Twenty contributors",
+  "homepage": "https://github.com/Axia-Growth/telephony-for-twenty#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Axia-Growth/telephony-for-twenty.git",
+    "directory": "packages/twenty-app"
+  },
+  "bugs": {
+    "url": "https://github.com/Axia-Growth/telephony-for-twenty/issues"
+  },
+  "keywords": [
+    "twenty-app",
+    "twenty",
+    "crm",
+    "telephony",
+    "calling",
+    "sms",
+    "voip",
+    "webrtc"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "frontComponentSharedDependencies": [
+    "react",
+    "react-dom/client"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "twenty": "twenty",
+    "build": "twenty dev:build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test --import ./tests/support/register-src-alias.mjs tests/*.test.mts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "twenty-client-sdk": "2.43.0",
+    "twenty-sdk": "2.43.0",
+    "typescript": "^5.9.3"
+  }
+}
